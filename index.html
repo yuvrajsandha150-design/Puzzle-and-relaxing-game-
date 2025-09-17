@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maze Puzzle Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      font-family: Arial, sans-serif;
+    }
+    #home, #game {
+      text-align: center;
+      color: white;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    canvas {
+      background: #f0f0f0;
+      display: block;
+      margin: auto;
+      border: 3px solid #333;
+    }
+  </style>
+</head>
+<body>
+
+<div id="home">
+  <h1>Maze Puzzle</h1>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="game" style="display:none;">
+  <canvas id="mazeCanvas" width="400" height="400"></canvas>
+  <p>Use Arrow Keys (PC) / Swipe (Mobile) to Move</p>
+</div>
+
+<script>
+let canvas, ctx;
+let player = {x:20, y:20, size:15};
+let goal = {x:360, y:360, size:20};
+
+// Simple maze layout (1 = wall, 0 = path)
+let maze = [
+  [0,1,0,0,0,0,0,0,0,0],
+  [0,1,0,1,1,1,1,1,1,0],
+  [0,0,0,0,0,0,0,0,1,0],
+  [0,1,1,1,1,1,1,0,1,0],
+  [0,1,0,0,0,0,0,0,1,0],
+  [0,1,0,1,1,1,1,1,1,0],
+  [0,1,0,1,0,0,0,0,0,0],
+  [0,1,0,1,0,1,1,1,1,0],
+  [0,0,0,0,0,0,0,0,1,0],
+  [0,1,1,1,1,1,1,0,0,0],
+];
+let cellSize = 40;
+
+function startGame(){
+  document.getElementById("home").style.display="none";
+  document.getElementById("game").style.display="block";
+  canvas = document.getElementById("mazeCanvas");
+  ctx = canvas.getContext("2d");
+  draw();
+}
+
+// Draw maze and player
+function draw(){
+  ctx.clearRect(0,0,400,400);
+  for(let row=0; row<maze.length; row++){
+    for(let col=0; col<maze[row].length; col++){
+      if(maze[row][col] === 1){
+        ctx.fillStyle = "#333";
+        ctx.fillRect(col*cellSize, row*cellSize, cellSize, cellSize);
+      }
+    }
+  }
+  // Goal
+  ctx.fillStyle = "green";
+  ctx.fillRect(goal.x, goal.y, goal.size, goal.size);
+  // Player
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.size, 0, Math.PI*2);
+  ctx.fill();
+}
+
+// Move player if no wall
+function move(dx,dy){
+  let newX = player.x + dx;
+  let newY = player.y + dy;
+  let col = Math.floor(newX/cellSize);
+  let row = Math.floor(newY/cellSize);
+  if(maze[row] && maze[row][col] === 0){
+    player.x = newX;
+    player.y = newY;
+  }
+  draw();
+  checkWin();
+}
+
+// Check if reached goal
+function checkWin(){
+  if(player.x > goal.x && player.y > goal.y){
+    alert("🎉 Congratulations! You solved the maze!");
+    location.reload();
+  }
+}
+
+// Keyboard controls
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowUp") move(0,-10);
+  if(e.key==="ArrowDown") move(0,10);
+  if(e.key==="ArrowLeft") move(-10,0);
+  if(e.key==="ArrowRight") move(10,0);
+});
+
+// Mobile swipe controls
+let startX, startY;
+canvas?.addEventListener("touchstart", e=>{
+  startX = e.touches[0].clientX;
+  startY = e.touches[0].clientY;
+});
+canvas?.addEventListener("touchend", e=>{
+  let dx = e.changedTouches[0].clientX - startX;
+  let dy = e.changedTouches[0].clientY - startY;
+  if(Math.abs(dx) > Math.abs(dy)){
+    if(dx > 0) move(10,0); else move(-10,0);
+  } else {
+    if(dy > 0) move(0,10); else move(0,-10);
+  }
+});
+</script>
+</body>
+</html>
